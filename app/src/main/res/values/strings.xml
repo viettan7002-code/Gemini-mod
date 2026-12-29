@@ -8,12 +8,12 @@
     <string name="menu_title">Bảng Điều Khiển Nhanh</string>
     <string name="menu_subtitle">Xám Xi Măng • Liquid Glass</string>
     <string name="action_new_chat">Chat mới</string>
-    <string name="action_screenshot_send">Chụp màn hình gửi nhanh</string>
+    <string name="action_screenshot_send">Chụp màn hình</string>
     <string name="action_reload">Tải lại</string>
     <string name="action_close">Đóng</string>
 
     <string name="section_prompts">Kho câu lệnh mẫu &amp; Gems hay dùng</string>
-    <string name="action_add_prompt">+ Thêm mẫu mới</string>
+    <string name="action_add_prompt">+ Thêm mẫu</string>
     <string name="dialog_add_prompt_title">Thêm câu lệnh mẫu mới</string>
     <string name="dialog_prompt_title_label">Tên hiển thị ngắn gọn</string>
     <string name="dialog_prompt_content_label">Nội dung câu lệnh gửi vào Gemini</string>

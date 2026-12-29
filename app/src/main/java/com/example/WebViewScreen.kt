@@ -11,11 +11,13 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
+import android.os.Build
 import android.os.Message
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -51,7 +53,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
@@ -80,12 +81,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -105,10 +100,7 @@ import com.example.ui.theme.CementSurface
 import com.example.ui.theme.CementSurfaceDeep
 import com.example.ui.theme.CementSurfaceElevated
 import com.example.ui.theme.LiquidOrange
-import com.example.ui.theme.LiquidOrangeGlow
 import com.example.ui.theme.LiquidOrangeSoft
-import com.example.ui.theme.NeuHighlightLight
-import com.example.ui.theme.NeuShadowDark
 import com.example.ui.theme.TextPrimaryLight
 import com.example.ui.theme.TextSecondaryMuted
 import kotlinx.coroutines.Dispatchers
@@ -152,6 +144,7 @@ fun WebViewScreen(
 
     var mainWebView by remember { mutableStateOf<WebView?>(null) }
     var popupWebView by remember { mutableStateOf<WebView?>(null) }
+    var webViewRecreationKey by remember { mutableStateOf(0) }
     var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var pendingPermissionRequest by remember { mutableStateOf<PermissionRequest?>(null) }
 
@@ -259,12 +252,13 @@ fun WebViewScreen(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        // Main Gemini WebView
-        AndroidView(
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("gemini_webview"),
-            factory = { ctx ->
+        // Main Gemini WebView (re-created safely if Chromium's render process exits)
+        androidx.compose.runtime.key(webViewRecreationKey) {
+            AndroidView(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("gemini_webview"),
+                factory = { ctx ->
                 WebView(ctx).apply {
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -308,6 +302,18 @@ fun WebViewScreen(
                                 ThemeInjector.buildThemeInjectionScript(latestTheme, latestOpacity),
                                 null
                             )
+                        }
+
+                        override fun onRenderProcessGone(
+                            view: WebView?,
+                            detail: RenderProcessGoneDetail?
+                        ): Boolean {
+                            if (view == mainWebView) {
+                                mainWebView = null
+                                view?.destroy()
+                                webViewRecreationKey += 1
+                            }
+                            return true
                         }
                     }
 
@@ -396,6 +402,15 @@ fun WebViewScreen(
                                         }
                                         return false
                                     }
+
+                                    override fun onRenderProcessGone(
+                                        v: WebView?,
+                                        detail: RenderProcessGoneDetail?
+                                    ): Boolean {
+                                        popupWebView?.destroy()
+                                        popupWebView = null
+                                        return true
+                                    }
                                 }
                                 webChromeClient = object : WebChromeClient() {
                                     override fun onCloseWindow(window: WebView?) {
@@ -422,7 +437,8 @@ fun WebViewScreen(
                     loadUrl(AppUiState.GEMINI_APP_URL)
                 }
             }
-        )
+            )
+        }
 
         // Subtle Orange Liquid Glass Top Loading Indicator
         AnimatedVisibility(
@@ -702,39 +718,10 @@ private fun DraggableFloatingOrb(
                         }
                     )
                 }
-                .drawBehind {
-                    drawCircle(
-                        color = NeuHighlightLight,
-                        radius = size.minDimension / 2f,
-                        center = Offset(center.x - 2.dp.toPx(), center.y - 2.dp.toPx())
-                    )
-                    drawCircle(
-                        color = NeuShadowDark,
-                        radius = size.minDimension / 2f,
-                        center = Offset(center.x + 3.dp.toPx(), center.y + 4.dp.toPx())
-                    )
-                    drawCircle(
-                        color = LiquidOrangeGlow.copy(alpha = 0.25f),
-                        radius = (size.minDimension / 2f) + 3.dp.toPx(),
-                        center = center
-                    )
-                }
-                .shadow(elevation = 10.dp, shape = CircleShape)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            CementSurfaceElevated.copy(alpha = 0.94f),
-                            CementBackground.copy(alpha = 0.96f)
-                        )
-                    )
-                )
-                .border(
-                    width = 1.5.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(LiquidOrange, LiquidOrangeSoft, LiquidOrange)
-                    ),
-                    shape = CircleShape
+                .neumorphicCard(
+                    cornerRadius = 28.dp,
+                    borderColor = LiquidOrange,
+                    borderWidth = 1.dp
                 )
                 .semantics {
                     contentDescription = orbDesc
@@ -758,7 +745,9 @@ private fun DraggableFloatingOrb(
 
 @SuppressLint("SetJavaScriptEnabled")
 private fun configureGeminiWebView(webView: WebView) {
-    webView.setBackgroundColor(android.graphics.Color.parseColor("#2B2E33"))
+    webView.setBackgroundColor(android.graphics.Color.parseColor("#26292E"))
+    webView.isHorizontalScrollBarEnabled = false
+    webView.overScrollMode = WebView.OVER_SCROLL_NEVER
     webView.settings.apply {
         javaScriptEnabled = true
         domStorageEnabled = true
@@ -768,13 +757,19 @@ private fun configureGeminiWebView(webView: WebView) {
         mediaPlaybackRequiresUserGesture = false
         javaScriptCanOpenWindowsAutomatically = true
         setSupportMultipleWindows(true)
-        loadWithOverviewMode = true
         useWideViewPort = true
+        loadWithOverviewMode = true
+        setSupportZoom(false)
         builtInZoomControls = false
         displayZoomControls = false
+        textZoom = 100
         cacheMode = WebSettings.LOAD_DEFAULT
         mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         userAgentString = MOBILE_CHROME_USER_AGENT
+    }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
     }
 
     val cookieManager = CookieManager.getInstance()

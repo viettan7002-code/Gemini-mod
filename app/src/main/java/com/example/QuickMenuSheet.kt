@@ -1,6 +1,5 @@
 package com.example
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,11 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddComment
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
@@ -43,12 +42,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -60,18 +57,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ui.theme.CementBackground
 import com.example.ui.theme.CementSurface
 import com.example.ui.theme.CementSurfaceDeep
@@ -82,8 +82,6 @@ import com.example.ui.theme.LiquidOrange
 import com.example.ui.theme.LiquidOrangeGlow
 import com.example.ui.theme.LiquidOrangeSoft
 import com.example.ui.theme.LiquidOrangeSubtle
-import com.example.ui.theme.NeuHighlightLight
-import com.example.ui.theme.NeuShadowDark
 import com.example.ui.theme.OutlineCement
 import com.example.ui.theme.TextPrimaryLight
 import com.example.ui.theme.TextSecondaryMuted
@@ -111,14 +109,15 @@ fun QuickMenuSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = Color.Transparent,
-        scrimColor = Color(0xAA101216),
+        scrimColor = Color(0xB3101216),
         dragHandle = null
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .navigationBarsPadding(),
+                .padding(horizontal = 10.dp, vertical = 6.dp)
+                .navigationBarsPadding()
+                .imePadding(),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -129,8 +128,8 @@ fun QuickMenuSheet(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                CementSurface.copy(alpha = 0.94f),
-                                CementBackground.copy(alpha = 0.96f)
+                                Color(0xFF282B30),
+                                CementBackground
                             )
                         )
                     )
@@ -145,17 +144,17 @@ fun QuickMenuSheet(
                         ),
                         shape = RoundedCornerShape(28.dp)
                     )
-                    .padding(horizontal = 20.dp, vertical = 16.dp)
                     .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 16.dp)
             ) {
-                // Drag indicator bar
+                // Drag handle pill
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .width(44.dp)
                         .height(4.dp)
                         .clip(CircleShape)
-                        .background(LiquidOrange.copy(alpha = 0.75f))
+                        .background(LiquidOrange.copy(alpha = 0.80f))
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -172,10 +171,12 @@ fun QuickMenuSheet(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(LiquidOrangeSubtle)
-                                .border(1.dp, LiquidOrange, CircleShape),
+                                .size(42.dp)
+                                .neumorphicCard(
+                                    cornerRadius = 21.dp,
+                                    borderColor = LiquidOrange,
+                                    borderWidth = 1.dp
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -186,16 +187,20 @@ fun QuickMenuSheet(
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.menu_title),
                                 style = MaterialTheme.typography.titleLarge,
-                                color = TextPrimaryLight
+                                color = TextPrimaryLight,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = stringResource(R.string.menu_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = LiquidOrangeSoft
+                                color = LiquidOrangeSoft,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -213,12 +218,14 @@ fun QuickMenuSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                // Primary Actions Row: New Chat, Screenshot, Reload
+                // Top 3 Action Buttons: Chat mới, Chụp màn hình, Tải lại
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     NeumorphicActionTile(
                         title = stringResource(R.string.action_new_chat),
@@ -237,16 +244,16 @@ fun QuickMenuSheet(
                         icon = Icons.Filled.Screenshot,
                         accent = LiquidOrangeSoft,
                         modifier = Modifier
-                            .weight(1.25f)
+                            .weight(1f)
                             .testTag("capture_screenshot_button"),
                         onClick = onCaptureScreenshot
                     )
                     NeumorphicActionTile(
                         title = stringResource(R.string.action_reload),
                         icon = Icons.Filled.Refresh,
-                        accent = TextSecondaryMuted,
+                        accent = TextPrimaryLight,
                         modifier = Modifier
-                            .weight(0.85f)
+                            .weight(1f)
                             .testTag("reload_page_button"),
                         onClick = {
                             onDismiss()
@@ -255,50 +262,73 @@ fun QuickMenuSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 SectionDivider()
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Prompts & Gems Section
+                // Prompts & Gems Section Header (weight(1f) ensures horizontal flow without vertical wrapping)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    SectionHeader(
-                        icon = Icons.Filled.AutoAwesome,
-                        title = stringResource(R.string.section_prompts),
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    OutlinedButton(
-                        onClick = { showAddPromptDialog = true },
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, LiquidOrange),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = LiquidOrangeSubtle,
-                            contentColor = LiquidOrangeSoft
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                        modifier = Modifier.testTag("add_prompt_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Filled.Add,
+                            imageVector = Icons.Filled.AutoAwesome,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            tint = LiquidOrange,
+                            modifier = Modifier.size(18.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.section_prompts),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimaryLight,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .neumorphicCard(
+                                cornerRadius = 14.dp,
+                                gradientTopColor = Color(0xFF332922),
+                                gradientBottomColor = Color(0xFF26211E),
+                                borderColor = LiquidOrange,
+                                borderWidth = 1.dp
+                            )
+                            .clickable(
+                                role = Role.Button,
+                                onClick = { showAddPromptDialog = true }
+                            )
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .testTag("add_prompt_button"),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
                             text = stringResource(R.string.action_add_prompt),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LiquidOrangeSoft,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
+                // Prompt Template Cards with 3D Neumorphism
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     uiState.prompts.forEach { prompt ->
                         PromptTemplateCard(
@@ -316,9 +346,9 @@ fun QuickMenuSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 SectionDivider()
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 // Appearance Customization Section
                 SectionHeader(
@@ -326,12 +356,17 @@ fun QuickMenuSheet(
                     title = stringResource(R.string.section_appearance)
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                     ThemeChoiceRow(
                         label = stringResource(R.string.theme_cement_orange),
-                        subtitle = "Nền #2B2E33 nổi khối & viền cam phát sáng",
+                        subtitle = "Nền #26292E nổi khối 3D & viền cam phát sáng",
                         swatchColor = CementBackground,
                         ringColor = LiquidOrange,
                         selected = uiState.selectedTheme == AppVisualTheme.CEMENT_ORANGE,
@@ -358,15 +393,19 @@ fun QuickMenuSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // Chat Surface Opacity Slider (50% - 95%)
                 val opacityPercent = (uiState.chatOpacity * 100f).roundToInt()
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = CementSurfaceDeep.copy(alpha = 0.72f),
-                    border = BorderStroke(1.dp, LiquidOrange.copy(alpha = 0.35f)),
-                    modifier = Modifier.fillMaxWidth()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                        .neumorphicCard(
+                            cornerRadius = 18.dp,
+                            borderColor = LiquidOrange.copy(alpha = 0.65f),
+                            borderWidth = 1.dp
+                        )
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -376,7 +415,10 @@ fun QuickMenuSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f)
+                            ) {
                                 Icon(
                                     imageVector = Icons.Filled.Tune,
                                     contentDescription = null,
@@ -415,9 +457,9 @@ fun QuickMenuSheet(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 SectionDivider()
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 // App Name & Icon Alias Switcher Section
                 SectionHeader(
@@ -425,11 +467,13 @@ fun QuickMenuSheet(
                     title = stringResource(R.string.section_app_alias)
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     AliasOptionCard(
                         label = stringResource(R.string.alias_cement_name),
@@ -463,7 +507,45 @@ fun QuickMenuSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(22.dp))
+                SectionDivider()
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Version & Author Footer
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = TextSecondaryMuted)) {
+                            append("Phiên bản: ")
+                        }
+                        withStyle(
+                            SpanStyle(
+                                color = LiquidOrangeSoft,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        ) {
+                            append("v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})")
+                        }
+                        withStyle(SpanStyle(color = TextSecondaryMuted)) {
+                            append(" • Phát triển bởi ")
+                        }
+                        withStyle(
+                            SpanStyle(
+                                color = LiquidOrange,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        ) {
+                            append("Tân Nguyễn")
+                        }
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .testTag("app_version_footer")
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
             }
         }
     }
@@ -487,32 +569,23 @@ private fun NeumorphicActionTile(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = CementSurfaceElevated,
-        border = BorderStroke(1.dp, LiquidOrange.copy(alpha = 0.55f)),
-        shadowElevation = 6.dp,
+    Box(
         modifier = modifier
-            .drawBehind {
-                drawRoundRect(
-                    color = NeuHighlightLight,
-                    topLeft = Offset(-2.dp.toPx(), -2.dp.toPx()),
-                    size = size,
-                    cornerRadius = CornerRadius(18.dp.toPx())
-                )
-                drawRoundRect(
-                    color = NeuShadowDark,
-                    topLeft = Offset(3.dp.toPx(), 4.dp.toPx()),
-                    size = size,
-                    cornerRadius = CornerRadius(18.dp.toPx())
-                )
-            }
+            .heightIn(min = 84.dp)
+            .neumorphicCard(
+                cornerRadius = 18.dp,
+                borderColor = LiquidOrange,
+                borderWidth = 1.dp
+            )
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
+            .padding(horizontal = 8.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -520,14 +593,18 @@ private fun NeumorphicActionTile(
                 imageVector = icon,
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 12.sp,
+                    lineHeight = 15.sp
+                ),
                 color = TextPrimaryLight,
                 maxLines = 2,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -540,19 +617,24 @@ private fun PromptTemplateCard(
     onSelect: () -> Unit,
     onDelete: (() -> Unit)?
 ) {
-    Surface(
-        onClick = onSelect,
-        shape = RoundedCornerShape(16.dp),
-        color = CementSurfaceElevated.copy(alpha = 0.88f),
-        border = BorderStroke(1.dp, LiquidOrange.copy(alpha = 0.42f)),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .neumorphicCard(
+                cornerRadius = 16.dp,
+                borderColor = LiquidOrange.copy(alpha = 0.85f),
+                borderWidth = 1.dp
+            )
+            .clickable(
+                role = Role.Button,
+                onClick = onSelect
+            )
             .testTag("prompt_item_${prompt.id}")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -560,10 +642,10 @@ private fun PromptTemplateCard(
                     text = prompt.title,
                     style = MaterialTheme.typography.titleSmall,
                     color = TextPrimaryLight,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = prompt.content.trim(),
                     style = MaterialTheme.typography.bodySmall,
@@ -601,16 +683,24 @@ private fun ThemeChoiceRow(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val borderColor = if (selected) LiquidOrange else OutlineCement
-    val bgColor = if (selected) LiquidOrangeSubtle else CementSurfaceElevated.copy(alpha = 0.72f)
+    val borderColor = if (selected) LiquidOrange else LiquidOrange.copy(alpha = 0.35f)
+    val topColor = if (selected) Color(0xFF352C26) else Color(0xFF2E3238)
+    val bottomColor = if (selected) Color(0xFF25211F) else Color(0xFF22252A)
 
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = bgColor,
-        border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .neumorphicCard(
+                cornerRadius = 16.dp,
+                gradientTopColor = topColor,
+                gradientBottomColor = bottomColor,
+                borderColor = borderColor,
+                borderWidth = if (selected) 1.5.dp else 1.dp
+            )
+            .clickable(
+                role = Role.RadioButton,
+                onClick = onClick
+            )
             .testTag(testTag)
     ) {
         Row(
@@ -660,15 +750,23 @@ private fun AliasOptionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = if (selected) LiquidOrangeSubtle else CementSurfaceElevated.copy(alpha = 0.78f),
-        border = BorderStroke(
-            width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) LiquidOrange else OutlineCement
-        ),
+    val topColor = if (selected) Color(0xFF352C26) else Color(0xFF2E3238)
+    val bottomColor = if (selected) Color(0xFF25211F) else Color(0xFF22252A)
+    val borderColor = if (selected) LiquidOrange else LiquidOrange.copy(alpha = 0.40f)
+
+    Box(
         modifier = modifier
+            .neumorphicCard(
+                cornerRadius = 18.dp,
+                gradientTopColor = topColor,
+                gradientBottomColor = bottomColor,
+                borderColor = borderColor,
+                borderWidth = if (selected) 1.5.dp else 1.dp
+            )
+            .clickable(
+                role = Role.Button,
+                onClick = onClick
+            )
     ) {
         Column(
             modifier = Modifier
@@ -682,14 +780,15 @@ private fun AliasOptionCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, LiquidOrange.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                    .border(1.dp, LiquidOrange.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
                 color = if (selected) LiquidOrangeSoft else TextPrimaryLight,
                 maxLines = 1,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
@@ -697,6 +796,7 @@ private fun AliasOptionCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondaryMuted,
                 maxLines = 1,
+                textAlign = TextAlign.Center,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -711,7 +811,7 @@ private fun SectionHeader(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
+        modifier = modifier.fillMaxWidth()
     ) {
         Icon(
             imageVector = icon,
@@ -723,7 +823,8 @@ private fun SectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = TextPrimaryLight
+            color = TextPrimaryLight,
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -732,7 +833,7 @@ private fun SectionHeader(
 private fun SectionDivider() {
     HorizontalDivider(
         thickness = 1.dp,
-        color = OutlineCement.copy(alpha = 0.28f)
+        color = OutlineCement.copy(alpha = 0.25f)
     )
 }
 

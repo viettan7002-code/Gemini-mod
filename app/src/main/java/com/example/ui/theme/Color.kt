@@ -3,14 +3,14 @@ package com.example.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Cement Neumorphism & Liquid Glass palette
-val CementBackground = Color(0xFF2B2E33)
-val CementSurface = Color(0xFF32363C)
-val CementSurfaceElevated = Color(0xFF393E45)
+val CementBackground = Color(0xFF26292E)
+val CementSurface = Color(0xFF2B2E33)
+val CementSurfaceElevated = Color(0xFF2E3238)
 val CementSurfaceDeep = Color(0xFF22252A)
 
 // Dual-direction Neumorphic shadows & glass highlights
-val NeuHighlightLight = Color(0x28FFFFFF)
-val NeuShadowDark = Color(0x88101216)
+val NeuHighlightLight = Color(0xFF383C44)
+val NeuShadowDark = Color(0xFF141619)
 
 // Signature Liquid Orange accent
 val LiquidOrange = Color(0xFFFF7A00)

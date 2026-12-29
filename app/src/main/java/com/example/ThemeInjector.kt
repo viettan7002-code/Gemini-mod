@@ -31,6 +31,21 @@ object ThemeInjector {
                     var styleId = '$STYLE_ELEMENT_ID';
                     var cssText = $cssJson;
 
+                    function lockViewport() {
+                        var head = document.head || document.documentElement;
+                        if (!head) return;
+                        var vp = document.querySelector('meta[name="viewport"]');
+                        var desired = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+                        if (!vp) {
+                            vp = document.createElement('meta');
+                            vp.name = 'viewport';
+                            vp.content = desired;
+                            head.appendChild(vp);
+                        } else if (vp.content.indexOf('maximum-scale=1.0') === -1) {
+                            vp.content = desired;
+                        }
+                    }
+
                     function applyStyle() {
                         var head = document.head || document.documentElement;
                         if (!head) return;
@@ -46,31 +61,8 @@ object ThemeInjector {
                         }
                     }
 
-                    function tagDynamicElements() {
-                        var selectors = [
-                            'user-query',
-                            'model-response',
-                            'message-content',
-                            '.conversation-container',
-                            '.response-container',
-                            '.input-area-container',
-                            'input-container',
-                            'mat-sidenav',
-                            'bard-sidenav',
-                            'side-navigation-content'
-                        ];
-                        for (var i = 0; i < selectors.length; i++) {
-                            var nodes = document.querySelectorAll(selectors[i]);
-                            for (var j = 0; j < nodes.length; j++) {
-                                if (!nodes[j].hasAttribute('data-kinh-styled')) {
-                                    nodes[j].setAttribute('data-kinh-styled', '1');
-                                }
-                            }
-                        }
-                    }
-
+                    lockViewport();
                     applyStyle();
-                    tagDynamicElements();
 
                     if (window.__kinhThemeObserver) {
                         window.__kinhThemeObserver.disconnect();
@@ -83,8 +75,7 @@ object ThemeInjector {
                             if (!document.getElementById(styleId)) {
                                 applyStyle();
                             }
-                            tagDynamicElements();
-                        }, 180);
+                        }, 200);
                     });
                     if (document.documentElement) {
                         window.__kinhThemeObserver.observe(document.documentElement, {
@@ -118,104 +109,93 @@ object ThemeInjector {
 
     private fun buildCementOrangeCss(opacity: Float): String {
         val bubbleAlpha = formatAlpha(opacity)
-        val inputAlpha = formatAlpha((opacity + 0.08f).coerceAtMost(0.96f))
-        val sidebarAlpha = formatAlpha((opacity + 0.10f).coerceAtMost(0.96f))
+        val inputAlpha = formatAlpha((opacity + 0.08f).coerceAtMost(0.95f))
+        val sidebarAlpha = formatAlpha((opacity + 0.12f).coerceAtMost(0.96f))
 
         return """
-            :root, body, html, bard-app, chat-app, main, .chat-window, .main-content {
-                --kinh-bg: #2B2E33;
-                --kinh-glass: rgba(50, 54, 60, $bubbleAlpha);
-                --kinh-glass-strong: rgba(45, 49, 55, $inputAlpha);
-                --kinh-sidebar: rgba(38, 41, 46, $sidebarAlpha);
-                --kinh-border: rgba(255, 122, 0, 0.55);
-                --kinh-border-soft: rgba(255, 122, 0, 0.35);
+            :root {
+                --kinh-bg: #26292E;
+                --kinh-glass: rgba(46, 50, 56, $bubbleAlpha);
+                --kinh-glass-input: rgba(40, 44, 50, $inputAlpha);
+                --kinh-sidebar: rgba(34, 37, 42, $sidebarAlpha);
+                --kinh-border: rgba(255, 122, 0, 0.45);
                 --kinh-text: #F2F4F7;
-                --kinh-muted: #C2C9D2;
                 color-scheme: dark !important;
             }
 
             html, body {
-                background-color: #2B2E33 !important;
+                background-color: #26292E !important;
                 background-image:
-                    radial-gradient(circle at 15% 10%, rgba(255, 122, 0, 0.13) 0%, transparent 45%),
-                    radial-gradient(circle at 88% 85%, rgba(255, 145, 50, 0.10) 0%, transparent 48%),
-                    linear-gradient(145deg, #2E3238 0%, #26292E 100%) !important;
-                background-attachment: fixed !important;
+                    radial-gradient(circle at 15% 12%, rgba(255, 122, 0, 0.11) 0%, transparent 44%),
+                    radial-gradient(circle at 86% 84%, rgba(255, 145, 50, 0.09) 0%, transparent 46%) !important;
                 color: var(--kinh-text) !important;
+                max-width: 100vw !important;
+                overflow-x: hidden !important;
             }
 
-            bard-app, chat-app, chat-window, main, .content-container, .chat-history,
-            infinite-scroller, .bottom-container, input-area-v2, .input-area-container {
+            /* Preserve Gemini's native sidenav layout geometry — only theme background colors */
+            bard-app, chat-app, chat-window, main,
+            mat-sidenav-container, .mat-drawer-container,
+            mat-sidenav-content, .mat-drawer-content,
+            .content-container, .chat-history, infinite-scroller,
+            .bottom-container, input-area-v2, .input-area-container {
                 background-color: transparent !important;
                 color: var(--kinh-text) !important;
+                box-sizing: border-box !important;
             }
 
-            header, bard-header, top-bar-actions, .top-bar, .desktop-ogb-buffer {
-                background: rgba(43, 46, 51, $sidebarAlpha) !important;
-                backdrop-filter: blur(14px) saturate(130%) !important;
-                -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
-                border-bottom: 1px solid rgba(255, 122, 0, 0.32) !important;
+            header, bard-header, top-bar-actions, .top-bar {
+                background-color: rgba(38, 41, 46, $sidebarAlpha) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                border-bottom: 1px solid rgba(255, 122, 0, 0.30) !important;
             }
 
-            mat-sidenav, bard-sidenav, side-navigation-content, .sidenav-with-history-container,
-            .mat-drawer, .mat-drawer-inner-container, [role="navigation"] {
-                background: var(--kinh-sidebar) !important;
-                backdrop-filter: blur(16px) saturate(135%) !important;
-                -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
-                border-right: 1px solid var(--kinh-border) !important;
-                box-shadow: 6px 0 22px rgba(10, 12, 16, 0.55) !important;
+            mat-sidenav, bard-sidenav, side-navigation-content,
+            .mat-drawer, .mat-drawer-inner-container {
+                background-color: var(--kinh-sidebar) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                box-shadow: 4px 0 18px rgba(10, 12, 16, 0.55) !important;
                 color: var(--kinh-text) !important;
             }
 
+            /* Chat bubbles: frosted glass + rounded corners + 1px thin orange border */
             user-query .query-content,
             user-query-content,
             .user-query-bubble-with-background,
-            .query-text,
             model-response .response-container-content,
             .response-container,
-            .model-response-text,
             structured-content-container,
             response-container {
-                background: var(--kinh-glass) !important;
-                backdrop-filter: blur(14px) saturate(130%) !important;
-                -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
-                border: 1px solid var(--kinh-border) !important;
+                background-color: var(--kinh-glass) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                border: 1px solid rgba(255, 122, 0, 0.45) !important;
                 border-radius: 18px !important;
                 box-shadow:
-                    -4px -4px 12px rgba(255, 255, 255, 0.05),
-                    6px 8px 18px rgba(12, 14, 18, 0.58),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+                    -3px -3px 8px rgba(56, 60, 68, 0.45),
+                    4px 5px 12px rgba(14, 16, 20, 0.55) !important;
+                box-sizing: border-box !important;
                 color: var(--kinh-text) !important;
             }
 
-            user-query .query-content,
-            .user-query-bubble-with-background {
-                border-color: rgba(255, 122, 0, 0.68) !important;
-                padding: 12px 16px !important;
-            }
-
-            model-response .response-container-content,
-            .response-container {
-                padding: 14px 16px !important;
-                margin-top: 8px !important;
-                margin-bottom: 10px !important;
-            }
-
+            /* Prompt input box */
             .text-input-field,
             input-container .input-area,
             input-area-v2 .input-area,
             .input-area-container .input-area,
             fieldset.input-area,
             .prompt-input-container {
-                background: var(--kinh-glass-strong) !important;
-                backdrop-filter: blur(16px) saturate(140%) !important;
-                -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
-                border: 1px solid rgba(255, 122, 0, 0.65) !important;
+                background-color: var(--kinh-glass-input) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                border: 1px solid rgba(255, 122, 0, 0.45) !important;
                 border-radius: 18px !important;
                 box-shadow:
-                    -4px -4px 12px rgba(255, 255, 255, 0.06),
-                    6px 8px 20px rgba(10, 12, 16, 0.65),
-                    0 0 14px rgba(255, 122, 0, 0.16) !important;
+                    -3px -3px 8px rgba(56, 60, 68, 0.40),
+                    4px 5px 14px rgba(14, 16, 20, 0.60) !important;
+                box-sizing: border-box !important;
             }
 
             rich-textarea, .ql-editor, textarea, [contenteditable="true"] {
@@ -225,30 +205,26 @@ object ThemeInjector {
 
             .ql-editor.ql-blank::before,
             textarea::placeholder {
-                color: rgba(212, 218, 226, 0.72) !important;
+                color: rgba(212, 218, 226, 0.70) !important;
             }
 
             pre, code, .code-block, code-block {
-                background: rgba(24, 27, 32, 0.90) !important;
-                border: 1px solid rgba(255, 122, 0, 0.32) !important;
+                background-color: rgba(22, 25, 30, 0.90) !important;
+                border: 1px solid rgba(255, 122, 0, 0.30) !important;
                 border-radius: 12px !important;
                 color: #F5F7FA !important;
-            }
-
-            p, span, li, h1, h2, h3, h4, strong, td, th, label {
-                color: inherit;
+                max-width: 100% !important;
+                overflow-x: auto !important;
             }
 
             a {
                 color: #FF9A3D !important;
             }
 
-            /* Keep native Gemini buttons, icons, menus, model picker, mic & upload crystal clear */
             button, [role="button"], .mat-mdc-icon-button, .mdc-icon-button,
             mat-icon, .google-symbols, .material-symbols-outlined {
                 opacity: 1 !important;
                 visibility: visible !important;
-                color: #F3F5F8 !important;
             }
 
             button[aria-label*="Send"], button[aria-label*="Gửi"],
@@ -256,22 +232,15 @@ object ThemeInjector {
                 background: linear-gradient(135deg, #FF7A00, #FF9A3D) !important;
                 color: #1A1C20 !important;
                 border-radius: 50% !important;
-                box-shadow: 0 3px 12px rgba(255, 122, 0, 0.42) !important;
-            }
-
-            button[aria-label*="Send"] mat-icon,
-            button[aria-label*="Gửi"] mat-icon,
-            .send-button mat-icon {
-                color: #1A1C20 !important;
             }
 
             .cdk-overlay-pane .mat-mdc-menu-panel,
             .mat-mdc-dialog-surface,
             .mdc-menu-surface {
-                background: rgba(42, 46, 52, 0.95) !important;
-                backdrop-filter: blur(14px) !important;
-                -webkit-backdrop-filter: blur(14px) !important;
-                border: 1px solid rgba(255, 122, 0, 0.55) !important;
+                background-color: rgba(38, 41, 46, 0.96) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                border: 1px solid rgba(255, 122, 0, 0.45) !important;
                 border-radius: 16px !important;
                 color: #F3F5F8 !important;
             }
@@ -280,16 +249,16 @@ object ThemeInjector {
 
     private fun buildCosmicGlassCss(opacity: Float): String {
         val bubbleAlpha = formatAlpha(opacity)
-        val inputAlpha = formatAlpha((opacity + 0.07f).coerceAtMost(0.96f))
-        val sidebarAlpha = formatAlpha((opacity + 0.10f).coerceAtMost(0.96f))
+        val inputAlpha = formatAlpha((opacity + 0.08f).coerceAtMost(0.95f))
+        val sidebarAlpha = formatAlpha((opacity + 0.12f).coerceAtMost(0.96f))
 
         return """
-            :root, body, html, bard-app, chat-app, main {
+            :root {
                 --kinh-bg: #0C101B;
                 --kinh-glass: rgba(22, 29, 48, $bubbleAlpha);
-                --kinh-glass-strong: rgba(18, 24, 42, $inputAlpha);
+                --kinh-glass-input: rgba(18, 24, 42, $inputAlpha);
                 --kinh-sidebar: rgba(13, 17, 30, $sidebarAlpha);
-                --kinh-border: rgba(100, 181, 246, 0.50);
+                --kinh-border: rgba(100, 181, 246, 0.45);
                 --kinh-text: #EDF4FF;
                 color-scheme: dark !important;
             }
@@ -297,31 +266,35 @@ object ThemeInjector {
             html, body {
                 background-color: #0C101B !important;
                 background-image:
-                    radial-gradient(circle at 20% 15%, rgba(100, 181, 246, 0.18) 0%, transparent 48%),
-                    radial-gradient(circle at 82% 78%, rgba(255, 122, 0, 0.14) 0%, transparent 46%),
-                    linear-gradient(155deg, #0D1221 0%, #090C14 100%) !important;
-                background-attachment: fixed !important;
+                    radial-gradient(circle at 20% 15%, rgba(100, 181, 246, 0.16) 0%, transparent 48%),
+                    radial-gradient(circle at 82% 78%, rgba(255, 122, 0, 0.12) 0%, transparent 46%) !important;
                 color: var(--kinh-text) !important;
+                max-width: 100vw !important;
+                overflow-x: hidden !important;
             }
 
-            bard-app, chat-app, chat-window, main, .content-container, .chat-history,
-            infinite-scroller, .bottom-container, input-area-v2, .input-area-container {
+            bard-app, chat-app, chat-window, main,
+            mat-sidenav-container, .mat-drawer-container,
+            mat-sidenav-content, .mat-drawer-content,
+            .content-container, .chat-history, infinite-scroller,
+            .bottom-container, input-area-v2, .input-area-container {
                 background-color: transparent !important;
                 color: var(--kinh-text) !important;
+                box-sizing: border-box !important;
             }
 
             header, bard-header, top-bar-actions, .top-bar {
-                background: rgba(13, 17, 30, $sidebarAlpha) !important;
-                backdrop-filter: blur(16px) !important;
-                -webkit-backdrop-filter: blur(16px) !important;
+                background-color: rgba(13, 17, 30, $sidebarAlpha) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
                 border-bottom: 1px solid rgba(100, 181, 246, 0.35) !important;
             }
 
-            mat-sidenav, bard-sidenav, side-navigation-content, .mat-drawer, .mat-drawer-inner-container {
-                background: var(--kinh-sidebar) !important;
-                backdrop-filter: blur(18px) !important;
-                -webkit-backdrop-filter: blur(18px) !important;
-                border-right: 1px solid var(--kinh-border) !important;
+            mat-sidenav, bard-sidenav, side-navigation-content,
+            .mat-drawer, .mat-drawer-inner-container {
+                background-color: var(--kinh-sidebar) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
                 color: var(--kinh-text) !important;
             }
 
@@ -332,14 +305,13 @@ object ThemeInjector {
             .response-container,
             structured-content-container,
             response-container {
-                background: var(--kinh-glass) !important;
-                backdrop-filter: blur(16px) saturate(150%) !important;
-                -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+                background-color: var(--kinh-glass) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
                 border: 1px solid var(--kinh-border) !important;
                 border-radius: 18px !important;
-                box-shadow:
-                    0 8px 24px rgba(0, 0, 0, 0.55),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.50) !important;
+                box-sizing: border-box !important;
                 color: var(--kinh-text) !important;
             }
 
@@ -348,12 +320,12 @@ object ThemeInjector {
             input-area-v2 .input-area,
             .input-area-container .input-area,
             fieldset.input-area {
-                background: var(--kinh-glass-strong) !important;
-                backdrop-filter: blur(18px) saturate(155%) !important;
-                -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
-                border: 1px solid rgba(100, 181, 246, 0.60) !important;
+                background-color: var(--kinh-glass-input) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
+                border: 1px solid rgba(100, 181, 246, 0.45) !important;
                 border-radius: 18px !important;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.62), 0 0 18px rgba(100, 181, 246, 0.18) !important;
+                box-sizing: border-box !important;
             }
 
             rich-textarea, .ql-editor, textarea, [contenteditable="true"] {
@@ -362,23 +334,24 @@ object ThemeInjector {
             }
 
             pre, code, .code-block, code-block {
-                background: rgba(10, 14, 24, 0.92) !important;
+                background-color: rgba(10, 14, 24, 0.92) !important;
                 border: 1px solid rgba(100, 181, 246, 0.35) !important;
                 border-radius: 12px !important;
+                max-width: 100% !important;
+                overflow-x: auto !important;
             }
 
             button, [role="button"], .mat-mdc-icon-button, mat-icon {
                 opacity: 1 !important;
                 visibility: visible !important;
-                color: #EDF4FF !important;
             }
 
             .cdk-overlay-pane .mat-mdc-menu-panel,
             .mat-mdc-dialog-surface,
             .mdc-menu-surface {
-                background: rgba(18, 24, 42, 0.95) !important;
-                backdrop-filter: blur(16px) !important;
-                -webkit-backdrop-filter: blur(16px) !important;
+                background-color: rgba(18, 24, 42, 0.96) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
                 border: 1px solid rgba(100, 181, 246, 0.45) !important;
                 border-radius: 16px !important;
                 color: #EDF4FF !important;
