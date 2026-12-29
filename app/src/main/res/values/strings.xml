@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Trợ Lý Kính</string>
+    <string name="alias_cement_label">Trợ Lý Cam</string>
+    <string name="alias_cosmic_label">Kính Vũ Trụ</string>
+    <string name="alias_minimal_label">Kính Tối Giản</string>
+
+    <string name="orb_content_description">Mở bảng điều khiển nhanh kính mờ</string>
+    <string name="menu_title">Bảng Điều Khiển Nhanh</string>
+    <string name="menu_subtitle">Xám Xi Măng • Liquid Glass</string>
+    <string name="action_new_chat">Chat mới</string>
+    <string name="action_screenshot_send">Chụp màn hình gửi nhanh</string>
+    <string name="action_reload">Tải lại</string>
+    <string name="action_close">Đóng</string>
+
+    <string name="section_prompts">Kho câu lệnh mẫu &amp; Gems hay dùng</string>
+    <string name="action_add_prompt">+ Thêm mẫu mới</string>
+    <string name="dialog_add_prompt_title">Thêm câu lệnh mẫu mới</string>
+    <string name="dialog_prompt_title_label">Tên hiển thị ngắn gọn</string>
+    <string name="dialog_prompt_content_label">Nội dung câu lệnh gửi vào Gemini</string>
+    <string name="action_save">Lưu mẫu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="delete_prompt_cd">Xóa câu lệnh mẫu</string>
+
+    <string name="section_appearance">Tùy chỉnh giao diện</string>
+    <string name="theme_cement_orange">Xám Xi Măng Viền Cam</string>
+    <string name="theme_cosmic_glass">Liquid Glass Tối Vũ Trụ</string>
+    <string name="theme_google_original">Giao diện Gốc của Google</string>
+    <string name="opacity_label">Độ trong suốt khung chat</string>
+
+    <string name="section_app_alias">Đổi tên &amp; Biểu tượng ứng dụng</string>
+    <string name="alias_cement_name">Cam Xi Măng</string>
+    <string name="alias_cosmic_name">Kính Vũ Trụ</string>
+    <string name="alias_minimal_name">Tối Giản</string>
+    <string name="alias_switched_hint">Đã đổi biểu tượng sang %1$s. Màn hình chính sẽ cập nhật sau vài giây.</string>
+
+    <string name="oauth_popup_title">Đăng nhập tài khoản Google</string>
+    <string name="screenshot_ready_toast">Đã chụp màn hình và sao chép vào bộ nhớ tạm. Đang dán vào khung chat…</string>
+    <string name="screenshot_clipboard_only">Đã lưu ảnh chụp vào bộ nhớ tạm. Bạn có thể bấm đính kèm hoặc dán vào ô chat.</string>
+    <string name="screenshot_failed">Không thể chụp màn hình lúc này. Vui lòng thử lại.</string>
+    <string name="prompt_inserted">Đã chèn mẫu: %1$s</string>
+    <string name="permission_denied_audio_camera">Cần cấp quyền Micro hoặc Camera để sử dụng tính năng giọng nói và máy ảnh.</string>
+    <string name="attach_screenshot_pill">Gửi ảnh vừa chụp</string>
+    <string name="dismiss_pill">Bỏ qua</string>
+    <string name="loading_gemini">Đang kết nối tới Gemini…</string>
+</resources>

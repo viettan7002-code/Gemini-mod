@@ -1,0 +1,6 @@
+{
+  "name": "Trợ Lý Kính",
+  "description": "Ứng dụng bọc trang web chính thức Gemini với giao diện Xám Xi Măng Neumorphism, Liquid Glass và viền cam tinh tế bằng Tiếng Việt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
